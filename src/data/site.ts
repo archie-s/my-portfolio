@@ -8,7 +8,8 @@ export const site = {
   timeZone: "Africa/Nairobi",
   email: "achiengjoyce733@gmail.com",
   intro: "I build agentic AI systems — and I paint. Code is just another medium.",
-  resume: { href: "/Achieng-Joyce-Resume.pdf", fileName: "Achieng-Joyce-Resume.pdf", meta: "PDF · 3 pages" },
+  // Plain <a> links don't get basePath automatically, so prefix it here.
+  resume: { href: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/Achieng-Joyce-Resume.pdf`, fileName: "Achieng-Joyce-Resume.pdf", meta: "PDF · 3 pages" },
   github: "https://github.com/archie-s",
   // Paste the link to your art portfolio here (Instagram, Behance, personal site…). Leave empty to show "coming soon".
   artPortfolioUrl: "",

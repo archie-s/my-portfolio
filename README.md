@@ -1,14 +1,22 @@
 # Dev Portfolio
 
-Portfolio of Achieng Joyce — Software & AI Engineer and artist. Built with Next.js 16 (App Router, Cache Components), Tailwind CSS v4, GSAP and Lenis.
+Portfolio of Achieng Joyce — Software & AI Engineer and artist. Built with Next.js 16 (App Router, static export), Tailwind CSS v4, GSAP and Lenis.
 
 ## Getting started
 
 ```bash
 npm run dev     # http://localhost:3000
-npm run build   # production build
+npm run build   # static export to ./out
 npm run lint
 ```
+
+## Deployment
+
+Hosted on **GitHub Pages**. Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which builds a static export and publishes it.
+
+- The site is served under a sub-path (`/my-portfolio`). The workflow passes it in as `PAGES_BASE_PATH`; locally it's empty, so `npm run dev` still runs at the root.
+- Use `next/link` for internal links (it adds the sub-path automatically). Plain `<a>` tags to files in `public/` must prefix `process.env.NEXT_PUBLIC_BASE_PATH`.
+- To preview the Pages build locally: `PAGES_BASE_PATH=/my-portfolio npm run build`, then serve `out/` under `/my-portfolio`.
 
 ## Where things live
 

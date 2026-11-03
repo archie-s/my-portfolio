@@ -12,6 +12,9 @@ export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
+// Static export: only the slugs above exist; anything else is a 404.
+export const dynamicParams = false;
+
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
   const project = getProject((await params).slug);
   return project ? { title: project.title, description: project.summary } : {};
