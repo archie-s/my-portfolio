@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { whileVisible } from "@/lib/visibility";
 
 type Kind = "mentor" | "venture" | "art";
 
@@ -15,6 +16,7 @@ export default function ImpactGraphic({ kind }: { kind: Kind }) {
     () => {
       if (prefersReducedMotion()) return;
       const st = { trigger: root.current, start: "top 85%", once: true };
+      const loops: (gsap.core.Tween | gsap.core.Timeline)[] = [];
 
       if (kind === "mentor") {
         // "?" flips into "!" while the caption walks through the process.
@@ -29,13 +31,14 @@ export default function ImpactGraphic({ kind }: { kind: Kind }) {
           .set("[data-q]", { yPercent: 100 }, 5)
           .to("[data-q]", { yPercent: 0, autoAlpha: 1, duration: 0.7, ease: "power4.inOut" }, 5)
           .to(caption, { duration: 0.6, scrambleText: { text: MENTOR_STEPS[0], chars: "01?!<>/" } }, 5.1);
-        gsap.from("[data-q]", { yPercent: 100, duration: 1, ease: "expo.out", scrollTrigger: { ...st, onEnter: () => tl.play() } });
+        gsap.from("[data-q]", { yPercent: 100, duration: 1, ease: "expo.out", scrollTrigger: st });
+        loops.push(tl);
       }
 
       if (kind === "venture") {
         // Two brand tapes crossing, running in opposite directions.
         gsap.utils.toArray<HTMLElement>("[data-tape]").forEach((track, i) => {
-          gsap.fromTo(track, { xPercent: i ? -50 : 0 }, { xPercent: i ? 0 : -50, duration: 14, ease: "none", repeat: -1 });
+          loops.push(gsap.fromTo(track, { xPercent: i ? -50 : 0 }, { xPercent: i ? 0 : -50, duration: 14, ease: "none", repeat: -1 }));
         });
         gsap.from("[data-band]", { scaleX: 0, transformOrigin: (i: number) => (i ? "100% 50%" : "0% 50%"), duration: 1.2, ease: "expo.out", stagger: 0.15, scrollTrigger: st });
       }
@@ -44,9 +47,12 @@ export default function ImpactGraphic({ kind }: { kind: Kind }) {
         // A sun of paint drifts behind the words; a clipped dark copy of the type knocks out where they overlap.
         const el = root.current!;
         gsap.fromTo(el, { "--s": 0 }, { "--s": 1, duration: 1.4, ease: "expo.out", scrollTrigger: st });
-        gsap.fromTo(el, { "--sx": "34%" }, { "--sx": "66%", duration: 5, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        loops.push(gsap.fromTo(el, { "--sx": "34%" }, { "--sx": "66%", duration: 5, ease: "sine.inOut", yoyo: true, repeat: -1 }));
         gsap.from("[data-word]", { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: { each: 0.12, grid: [2, 2], axis: "y" }, scrollTrigger: st });
       }
+
+      const vis = whileVisible(root.current!, loops);
+      return () => vis.kill();
     },
     { scope: root },
   );

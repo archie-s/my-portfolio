@@ -7,6 +7,8 @@ export const site = {
   // IANA time zone used for the live clock in the hero.
   timeZone: "Africa/Nairobi",
   email: "achiengjoyce733@gmail.com",
+  // Opens the visitor's email app with a subject already filled in.
+  mailto: `mailto:achiengjoyce733@gmail.com?subject=${encodeURIComponent("Hello Achieng — via your portfolio")}`,
   intro: "I build agentic AI systems — and I paint. Code is just another medium.",
   // Plain <a> links don't get basePath automatically, so prefix it here.
   resume: { href: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/Achieng-Joyce-Resume.pdf`, fileName: "Achieng-Joyce-Resume.pdf", meta: "PDF · 3 pages" },

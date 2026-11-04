@@ -3,6 +3,7 @@
 import { useId, useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { GEAR_PATH } from "@/lib/gear";
+import { whileVisible } from "@/lib/visibility";
 import Magnetic from "@/components/Magnetic";
 
 /** Rotating circular label with a counter-rotating gear; spins faster with scroll velocity. */
@@ -25,14 +26,18 @@ export default function GearBadge({ text, href, className }: { text: string; hre
           gsap.to([ring, gear], { timeScale: dir, duration: 1.2, delay: 0.2, ease: "power2.out" });
         },
       });
-      return () => st.kill();
+      const vis = whileVisible(root.current!, [ring, gear]);
+      return () => {
+        st.kill();
+        vis.kill();
+      };
     },
     { scope: root },
   );
 
   return (
     <Magnetic className={className}>
-      <a ref={root} href={href} aria-label={text} className="block size-28 md:size-36" data-cursor="Say hi">
+      <a ref={root} href={href} aria-label={text} className="block size-28 md:size-36" data-cursor="Email me">
         <svg viewBox="0 0 100 100" className="size-full overflow-visible" aria-hidden>
           <defs>
             <path id={`ring-${id}`} d="M50,50 m-40,0 a40,40 0 1,1 80,0 a40,40 0 1,1 -80,0" />

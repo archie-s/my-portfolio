@@ -38,7 +38,7 @@ async function ProjectContent({ params }: { params: PageProps<"/work/[slug]">["p
 
   return (
     <article>
-      <header className="grid-12 min-h-[80svh] content-end gap-y-8 pb-10 pt-32">
+      <header className="grid-12 min-h-[55svh] content-end gap-y-8 pb-10 pt-28 md:min-h-[80svh] md:pt-32">
         <p className="col-span-12 font-mono text-xs uppercase tracking-widest text-muted">
           {String(index + 1).padStart(2, "0")} — {project.category}
         </p>

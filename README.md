@@ -38,4 +38,12 @@ Hosted on **GitHub Pages**. Every push to `main` runs [`.github/workflows/deploy
 - **Rhythm:** every section uses `section-y` padding and opens with `<SectionHeader index label title />` (a rule, a numbered label, then the title).
 - **Grid:** 12 columns via the `grid-12` utility.
 
+## Responsive & performance
+
+- Tested from 320px phones to 1920px desktops with no sideways scrolling; touch screens get 44px tap targets via Tailwind's `pointer-coarse:` variant.
+- Below 1024px the nav collapses into a full-screen menu (`Nav.tsx`); `lockScroll()` in `src/lib/scroll.ts` freezes the page behind overlays.
+- Looping animations pause while off-screen (`whileVisible()` in `src/lib/visibility.ts`); canvases stop their frame loops when not visible.
+- The intro plays in full once per browser session, then a quick wipe; tap/click/key skips it.
+- "Contact" links open an email with a pre-filled subject (`site.mailto`); the contact section also offers copy-to-clipboard.
+
 All animations respect `prefers-reduced-motion`.

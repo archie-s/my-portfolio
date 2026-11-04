@@ -4,7 +4,7 @@ import SectionHeader from "@/components/SectionHeader";
 import ImpactGraphic from "@/components/ImpactGraphic";
 
 const chip =
-  "inline-block rounded-full border border-fg/40 px-3 py-1.5 font-mono text-[11px] uppercase tracking-widest transition-colors hover:border-accent hover:bg-accent hover:text-bg";
+  "inline-flex items-center rounded-full border border-fg/40 px-3 py-1.5 pointer-coarse:min-h-11 pointer-coarse:px-4 font-mono text-[11px] uppercase tracking-widest transition-colors hover:border-accent hover:bg-accent hover:text-bg";
 
 /** Impact beyond any one job: mentorship, ventures, art × tech. */
 export default function Impact() {

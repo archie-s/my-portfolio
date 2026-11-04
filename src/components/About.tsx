@@ -8,7 +8,7 @@ export default function About() {
     <section id="about" className="grid-12 section-y gap-y-12">
       <SectionHeader index="05" label="About" title="Engineer by trade. Artist at heart." />
 
-      <div className="col-span-12 md:col-span-5 self-center">
+      <div className="col-span-12 lg:col-span-5 self-center">
         <Terminal
           lines={[
             { cmd: "whoami", out: [`${site.name} — ${site.tagline}`] },
@@ -19,7 +19,7 @@ export default function About() {
         />
       </div>
 
-      <SkillOrbit className="col-span-12 md:col-span-7 mx-auto w-full max-w-[720px]" />
+      <SkillOrbit className="col-span-12 lg:col-span-7 mx-auto w-full max-w-[720px]" />
     </section>
   );
 }

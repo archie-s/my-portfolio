@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 import { isIntroDone, onIntroDone } from "@/lib/intro";
+import { setLenis } from "@/lib/scroll";
 
 export default function SmoothScroll() {
   useEffect(() => {
@@ -13,6 +14,7 @@ export default function SmoothScroll() {
 
     const lenis = new Lenis({ lerp: 0.1 });
     lenis.on("scroll", ScrollTrigger.update);
+    setLenis(lenis);
 
     let unsubscribe = () => {};
     if (!isIntroDone()) {
@@ -27,6 +29,7 @@ export default function SmoothScroll() {
     return () => {
       unsubscribe();
       gsap.ticker.remove(tick);
+      setLenis(null);
       lenis.destroy();
     };
   }, []);

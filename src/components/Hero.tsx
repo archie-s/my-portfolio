@@ -14,7 +14,7 @@ export default function Hero() {
 
       <HeroHud className="absolute left-[var(--gutter)] top-24 hidden md:grid md:top-28" />
       <GearBadge
-        href="#contact"
+        href={site.mailto}
         text="Software engineer ✦ AI engineer ✦ Artist ✦ "
         className="absolute right-[var(--gutter)] top-24 md:top-28"
       />

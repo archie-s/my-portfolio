@@ -73,7 +73,7 @@ export default function ProjectIndex() {
           label="Index"
           title="All projects"
           aside={
-            <a href={site.github} target="_blank" rel="noreferrer" className="text-fg transition-colors hover:text-accent">
+            <a href={site.github} target="_blank" rel="noreferrer" className="inline-flex items-center text-fg transition-colors hover:text-accent pointer-coarse:-my-3 pointer-coarse:min-h-11">
               <Scramble text="GitHub" /> ↗
             </a>
           }

@@ -56,42 +56,65 @@ export default function Preloader() {
       }
 
       const spin = gsap.to(q("[data-gear]"), { rotation: 360, duration: 3, ease: "none", repeat: -1, transformOrigin: "50% 50%" });
-      const fill = gsap.to(counter, { v: 90, duration: 1.8, ease: "power2.out", onUpdate: render });
 
-      const pageReady = new Promise<void>((resolve) => {
-        if (document.readyState === "complete") resolve();
-        else window.addEventListener("load", () => resolve(), { once: true });
-      });
+      // Returning visitors (same tab session) get a quick wipe instead of the full intro.
+      const seen = sessionStorage.getItem("intro-seen") === "1";
+      sessionStorage.setItem("intro-seen", "1");
+      if (seen) {
+        gsap
+          .timeline({ onComplete: finish, delay: 0.15 })
+          .to(q("[data-meta]"), { autoAlpha: 0, duration: 0.2 })
+          .to(q("[data-half]"), { scale: 0.4, autoAlpha: 0, duration: 0.35, ease: "power3.in" }, 0)
+          .to(root.current, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.7, ease: ease.inOut }, 0.15)
+          .call(completeIntro, [], 0.35);
+        return () => html.classList.remove("is-loading");
+      }
 
-      Promise.all([document.fonts.ready, pageReady, fill.then()]).then(() => {
+      const fill = gsap.to(counter, { v: 90, duration: 0.6, ease: "power2.out", onUpdate: render });
+      // Never hold visitors hostage to a slow font download.
+      const fontsOrTimeout = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
+
+      let main: gsap.core.Timeline | null = null;
+      let skip = false;
+      const onSkip = () => {
+        skip = true;
+        main?.timeScale(4);
+      };
+      window.addEventListener("pointerdown", onSkip, { once: true });
+      window.addEventListener("keydown", onSkip, { once: true });
+
+      Promise.all([fontsOrTimeout, fill.then()]).then(() => {
         if (cancelled) return;
         const word = q("[data-word]")[0] as HTMLElement;
         const offset = word.offsetWidth / 2 + 12;
 
-        gsap
+        main = gsap
           .timeline({ onComplete: finish })
-          .to(counter, { v: 100, duration: 0.4, ease: "power1.in", onUpdate: render })
-          .to(spin, { timeScale: 5, duration: 0.6, ease: "power2.in" }, "<")
+          .to(counter, { v: 100, duration: 0.25, ease: "power1.in", onUpdate: render })
+          .to(spin, { timeScale: 5, duration: 0.4, ease: "power2.in" }, "<")
           .addLabel("split")
-          .to(q("[data-half=l]"), { x: -offset, duration: 1.2, ease: ease.inOut }, "split")
-          .to(q("[data-half=r]"), { x: offset, duration: 1.2, ease: ease.inOut }, "split")
-          .to(spin, { timeScale: 0.6, duration: 1.2, ease: "power2.out" }, "split")
+          .to(q("[data-half=l]"), { x: -offset, duration: 0.9, ease: ease.inOut }, "split")
+          .to(q("[data-half=r]"), { x: offset, duration: 0.9, ease: ease.inOut }, "split")
+          .to(spin, { timeScale: 0.6, duration: 0.9, ease: "power2.out" }, "split")
           .fromTo(
             letters,
             { y: 0, yPercent: 110 },
-            { yPercent: 0, duration: 1, ease: ease.out, stagger: { each: 0.05, from: "center" } },
-            "split+=0.35",
+            { yPercent: 0, duration: 0.8, ease: ease.out, stagger: { each: 0.04, from: "center" } },
+            "split+=0.25",
           )
-          .to(q("[data-meta]"), { autoAlpha: 0, duration: 0.4 }, "split")
-          .addLabel("exit", "+=0.45")
-          .to(letters, { yPercent: -110, duration: 0.6, ease: "power3.in", stagger: { each: 0.03, from: "center" } }, "exit")
-          .to(q("[data-half]"), { scale: 0.4, autoAlpha: 0, duration: 0.6, ease: "power3.in" }, "exit")
-          .to(root.current, { clipPath: "inset(0% 0% 100% 0%)", duration: 1.1, ease: ease.inOut }, "exit+=0.45")
-          .call(completeIntro, [], "exit+=0.8");
+          .to(q("[data-meta]"), { autoAlpha: 0, duration: 0.3 }, "split")
+          .addLabel("exit", "+=0.15")
+          .to(letters, { yPercent: -110, duration: 0.5, ease: "power3.in", stagger: { each: 0.025, from: "center" } }, "exit")
+          .to(q("[data-half]"), { scale: 0.4, autoAlpha: 0, duration: 0.5, ease: "power3.in" }, "exit")
+          .to(root.current, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.9, ease: ease.inOut }, "exit+=0.35")
+          .call(completeIntro, [], "exit+=0.6");
+        if (skip) main.timeScale(4);
       });
 
       return () => {
         cancelled = true;
+        window.removeEventListener("pointerdown", onSkip);
+        window.removeEventListener("keydown", onSkip);
         html.classList.remove("is-loading");
       };
     },

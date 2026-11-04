@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { awards, certifications } from "@/data/site";
 import SectionHeader from "@/components/SectionHeader";
+import { whileVisible } from "@/lib/visibility";
 
 // Classic podium order: 2nd | 1st | 3rd
 const ORDER = [2, 1, 3];
@@ -22,7 +23,8 @@ export default function Recognition() {
         .from("[data-cert]", { y: 20, autoAlpha: 0, duration: 0.5, stagger: 0.06, ease: "power3.out" }, "-=0.4")
         // Idle swing starts only after the medals have landed, so the two tweens never fight over rotation.
         .add(() => {
-          gsap.fromTo("[data-medal]", { rotation: -6 }, { rotation: 6, yoyo: true, repeat: -1, duration: 1.6, ease: "sine.inOut", stagger: 0.3 });
+          const swing = gsap.fromTo("[data-medal]", { rotation: -6 }, { rotation: 6, yoyo: true, repeat: -1, duration: 1.6, ease: "sine.inOut", stagger: 0.3 });
+          whileVisible(root.current!, [swing]);
         });
     },
     { scope: root },

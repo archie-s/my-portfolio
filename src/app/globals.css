@@ -49,18 +49,24 @@ body {
   }
 }
 
-/* Lock scrolling while the preloader plays */
+/* Lock scrolling while the preloader plays or an overlay is open */
 .is-loading,
-.is-loading body {
+.is-loading body,
+.scroll-locked,
+.scroll-locked body {
   overflow: hidden;
 }
 
-@media (pointer: fine) {
-  body,
-  a,
-  button {
-    cursor: none;
-  }
+/* Safety net: nothing should ever cause sideways scrolling */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Hide the native pointer only once the custom cursor is running */
+.has-custom-cursor,
+.has-custom-cursor * {
+  cursor: none !important;
 }
 
 /* One vertical rhythm for every section */

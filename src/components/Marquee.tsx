@@ -17,12 +17,15 @@ export default function Marquee({ rows }: { rows: Row[] }) {
       const pos = tracks.map(() => 0);
       let boost = 0;
       let dir = 1;
+      let visible = false;
       const skew = gsap.quickTo(tracks, "skewX", { duration: 0.4, ease: "power3" });
 
       const st = ScrollTrigger.create({
         trigger: root.current,
         start: "top bottom",
         end: "bottom top",
+        onToggle: (self) => (visible = self.isActive),
+        onRefresh: (self) => (visible = self.isActive),
         onUpdate: (self) => {
           const v = self.getVelocity();
           dir = self.direction;
@@ -32,6 +35,7 @@ export default function Marquee({ rows }: { rows: Row[] }) {
       });
 
       const tick = (_t: number, dt: number) => {
+        if (!visible) return;
         boost *= 0.92;
         tracks.forEach((el, i) => {
           const sign = el.dataset.reverse ? -1 : 1;

@@ -58,19 +58,6 @@ export default function Art() {
             </p>
           </div>
 
-          <ul className="col-span-12 md:col-span-4 md:col-start-9 space-y-px self-end border border-line bg-line">
-            {[
-              { k: "Art × code", v: "Step-to-Canvas: steps → paintings" },
-              { k: "Talk", v: "“Beyond the Code” · 40 attendees" },
-              { k: "Community", v: "Art therapy for kids · Kitale" },
-            ].map((item) => (
-              <li key={item.k} className="bg-bg/80 p-4 backdrop-blur-sm">
-                <p className="font-mono text-[11px] uppercase tracking-widest text-accent">{item.k}</p>
-                <p className="mt-1 text-sm leading-snug text-fg/80">{item.v}</p>
-              </li>
-            ))}
-          </ul>
-
         </div>
       </div>
     </section>

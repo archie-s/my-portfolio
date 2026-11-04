@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { whileVisible } from "@/lib/visibility";
 import { GEAR_PATH } from "@/lib/gear";
 import { site } from "@/data/site";
 
@@ -15,6 +16,13 @@ const box = (label: string) => ({ w: label.length * 2.1 + 6, h: 7 });
 /** Spread each ring's labels evenly, rotating the ring to the offset that overlaps least with inner rings. */
 function layout(): Placed[] {
   const placed: Placed[] = [];
+  // How far a label would spill past the orbit's square (so it can't poke off-screen).
+  const spill = (c: Placed) => {
+    const { w, h } = box(c.item);
+    return (
+      Math.max(0, w / 2 - c.x) + Math.max(0, c.x + w / 2 - 100) + Math.max(0, h / 2 - c.y) + Math.max(0, c.y + h / 2 - 100)
+    ) * 40;
+  };
   const overlap = (a: Placed, b: Placed) => {
     const A = box(a.item);
     const B = box(b.item);
@@ -34,6 +42,7 @@ function layout(): Placed[] {
       });
       let score = 0;
       for (const c of candidate) {
+        score += spill(c);
         for (const p of placed) score += overlap(c, p);
         // Keep labels clear of the central gear.
         score += overlap(c, { item: "xxxxxxx", ring: -1, x: 50, y: 50 }) * 2;
@@ -48,7 +57,7 @@ function layout(): Placed[] {
 
   // Global relaxation: slide each label along its own ring to clear remaining collisions.
   const others = (c: Placed) => placed.filter((o) => o !== c);
-  const cost = (c: Placed) => others(c).reduce((sum, o) => sum + overlap(c, o), 0);
+  const cost = (c: Placed) => spill(c) + others(c).reduce((sum, o) => sum + overlap(c, o), 0);
   for (let pass = 0; pass < 6; pass++) {
     for (const c of placed) {
       const base = Math.atan2(c.y - 50, c.x - 50);
@@ -80,16 +89,18 @@ export default function SkillOrbit({ className }: { className?: string }) {
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
-      gsap.to("[data-core]", { rotation: 360, duration: 12, ease: "none", repeat: -1, transformOrigin: "50% 50%" });
+      const loops: gsap.core.Tween[] = [];
+      loops.push(gsap.to("[data-core]", { rotation: 360, duration: 12, ease: "none", repeat: -1, transformOrigin: "50% 50%" }));
       gsap.utils.toArray<HTMLElement>("[data-sat]").forEach((el, i) => {
-        gsap.to(el, { rotation: i % 2 ? -360 : 360, duration: 14 + i * 7, ease: "none", repeat: -1 });
+        loops.push(gsap.to(el, { rotation: i % 2 ? -360 : 360, duration: 14 + i * 7, ease: "none", repeat: -1 }));
       });
       gsap.utils.toArray<HTMLElement>("[data-orbit-line]").forEach((el, i) => {
-        gsap.to(el, { rotation: i % 2 ? -360 : 360, duration: 60 + i * 20, ease: "none", repeat: -1 });
+        loops.push(gsap.to(el, { rotation: i % 2 ? -360 : 360, duration: 60 + i * 20, ease: "none", repeat: -1 }));
       });
       gsap.utils.toArray<HTMLElement>("[data-label]").forEach((el) => {
-        gsap.to(el, { y: gsap.utils.random(-2, 2), duration: gsap.utils.random(1.6, 2.8), yoyo: true, repeat: -1, ease: "sine.inOut" });
+        loops.push(gsap.to(el, { y: gsap.utils.random(-2, 2), duration: gsap.utils.random(1.6, 2.8), yoyo: true, repeat: -1, ease: "sine.inOut" }));
       });
+      whileVisible(root.current!, loops);
       gsap.from("[data-label]", {
         scale: 0,
         autoAlpha: 0,
@@ -129,10 +140,10 @@ export default function SkillOrbit({ className }: { className?: string }) {
 
         <ul>
           {PLACED.map((p) => (
-            <li key={p.item} className="absolute" style={{ left: `${r2(p.x)}%`, top: `${r2(p.y)}%` }}>
+            <li key={p.item} className="absolute size-0" style={{ left: `${r2(p.x)}%`, top: `${r2(p.y)}%` }}>
               <span
                 data-label
-                className={`block -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[8px] sm:text-[9px] md:text-[11px] uppercase tracking-widest transition-colors hover:border-accent hover:bg-accent hover:text-bg ${
+                className={`absolute left-0 top-0 block w-max -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[8px] sm:text-[9px] md:text-[11px] uppercase tracking-widest transition-colors hover:border-accent hover:bg-accent hover:text-bg ${
                   p.ring === 2 ? "border-accent/60 bg-[#1d1210] text-fg" : "border-line bg-bg text-fg/85"
                 }`}
               >

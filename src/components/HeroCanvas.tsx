@@ -99,7 +99,8 @@ export default function HeroCanvas({ className }: { className?: string }) {
     const uMouse = gl.getUniformLocation(prog, "uMouse");
 
     // Render below native resolution; the field is soft so this is invisible and much cheaper.
-    const scale = Math.min(window.devicePixelRatio, 1.5) * 0.6;
+    const small = window.innerWidth < 768 || !window.matchMedia("(pointer: fine)").matches;
+    const scale = Math.min(window.devicePixelRatio, 1.5) * (small ? 0.45 : 0.6);
     const resize = () => {
       canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale));
       canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale));
