@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
   devIndicators: false,
+  experimental: {
+    agentUpgrade: "security",
+  },
   turbopack: {
     rules: {
       "*.css": {
